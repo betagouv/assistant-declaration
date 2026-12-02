@@ -1,7 +1,7 @@
 # Audit Qualité & Bonnes Pratiques de Maintenance — Assistant Déclaration
 
-Date de l'audit : Novembre 2026  
-Statut : Synthèse technique pour la reprise en main du projet  
+Date de l'audit : Novembre 2026
+Statut : Synthèse technique pour la reprise en main du projet
 Périmètre : Architecture logicielle, organisation du code, dette technique, tests, CI/CD et outillage.
 
 ---
@@ -9,6 +9,7 @@ Périmètre : Architecture logicielle, organisation du code, dette technique, te
 ## 1. Vue d'Ensemble de l'Architecture Technique
 
 Le projet repose sur une pile moderne articulée autour de l'écosystème TypeScript :
+
 - **Framework Full-Stack** : Next.js (App Router pour les pages sous `src/app/`, Pages Router sous `src/pages/api/` pour les endpoints tRPC, upload tus, et maintenance).
 - **Couche Données & ORM** : Prisma ORM v6 sur base PostgreSQL v15+ (hébergée sur Scalingo osc-secnum-fr1 en production).
 - **Communication Client-Serveur** : tRPC v11 avec sérialisation `superjson` et typage bout-en-bout sans code-generation.
@@ -25,12 +26,14 @@ Le projet repose sur une pile moderne articulée autour de l'écosystème TypeSc
 Plusieurs composants clés centralisent une quantité anormale de logique métier, d'effets de bord et de rendu UI :
 
 1. **`DeclarationPage.tsx`** : **1 671 lignes de code**
+
    - Emplacement : `src/app/(private)/dashboard/organization/[organizationId]/serie/[eventSerieId]/declaration/DeclarationPage.tsx`
    - Contenu : Formulaire complet de déclaration unifiée (SACD + SACEM), calcul des taux de TVA, gestion des jauges, synchronisation avec le serveur, sélection des pièces jointes, overrides par événement.
    - Problème : Toute modification (même mineure) comporte un risque élevé de régression. Le composant gère à la fois l'état local du formulaire, la synchronisation temps réel, les dialogues d'erreur et les transitions visuelles.
    - Recommandation : Découper en sous-composants métier (`DeclarationSummary`, `TaxBreakdownSection`, `EventListEditor`, `AttachmentUploaderSection`) et extraire la logique d'état dans des hooks personnalisés (`useDeclarationForm`).
 
 2. **`declaration.ts` (Routeur tRPC)** : **1 000+ lignes de code**
+
    - Emplacement : `src/server/routers/declaration.ts`
    - Contenu : Mutation géante `transmitDeclaration` et `fillDeclaration`, gestion des transactions Prisma, génération des PDFs SACEM via `@react-pdf/renderer`, télétransmission SACD via SOAP, et envoi d'emails via Nodemailer.
    - Problème : Mélange des responsabilités entre la validation d'entrée tRPC, la logique de persistance, la composition d'emails et la communication avec des APIs tierces.
@@ -47,6 +50,7 @@ Plusieurs composants clés centralisent une quantité anormale de logique métie
 ### 2.3. Multiples « Workarounds » et Patchs Temporaires
 
 Le code contient plusieurs annotations `[WORKAROUND]` ou `TODO` critiques témoignant de verrous techniques :
+
 - **RsPack non activé** : `next.config.ts` contient des traces d'essais d'intégration RsPack abandonnés (`withRspack` commenté en raison de bugs d'incompatibilité avec Sentry et Next.js).
 - **TypeScript `ignoreBuildErrors: true`** : Dans `next.config.ts`, les erreurs TypeScript sont volontairement ignorées au build Next.js (`ignoreBuildErrors: true`) sous prétexte qu'elles sont vérifiées dans une étape de CI (`npm run lint:ts`). Si un développeur lance un build local sans lint préalable, des erreurs de typage passent inaperçues.
 - **`patch-package` actif** : Présence d'un dossier `patches/` pour corriger des bibliothèques externes lors du `postinstall`. Ces patchs constituent un point de rupture lors des montées de version.

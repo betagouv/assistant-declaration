@@ -1,7 +1,7 @@
 # Audit de Sécurité 360° — Assistant Déclaration
 
-Date de l'audit : Novembre 2026  
-Statut : Révision initiale avant reprise de maintenance  
+Date de l'audit : Novembre 2026
+Statut : Révision initiale avant reprise de maintenance
 Périmètre : Code source applicatif, configuration, dépendances et intégrations tierces.
 
 ---
@@ -24,6 +24,7 @@ Cependant, plusieurs **vulnérabilités critiques à élevées** et des **angles
 ## 2. Analyse des Dépendances et CVEs
 
 Le scan automatisé via `npm audit` remonte **117 vulnérabilités** :
+
 - **4 Critiques**
 - **19 Élevées**
 - **82 Modérées**
@@ -31,21 +32,21 @@ Le scan automatisé via `npm audit` remonte **117 vulnérabilités** :
 
 ### 2.1. Vulnérabilités Critiques (Impact Immédiat)
 
-| Paquet | Versions | CVE / Advisory | Gravité | Risque & Vecteur d'Attaque |
-| :--- | :--- | :--- | :--- | :--- |
-| **storybook** | `10.0.0 - 10.6.1` | GHSA-f2ph-cmg5-wxc8 / GHSA-px85-f4q5-jh77 | **CRITIQUE** | Injection de code arbitraire à distance via le serveur de dev Storybook et absence de validation d'origine dans la prévisualisation. Si un développeur ou une instance publique fait tourner Storybook, un site tiers malveillant peut exécuter du code. |
-| **shell-quote** | `1.8.4 - 1.10.0` | GHSA-pqg4-j6r4-53mv | **CRITIQUE** | Injection de commande shell via des séparateurs de ligne après un bloc `{ comment }`. |
+| Paquet          | Versions          | CVE / Advisory                            | Gravité      | Risque & Vecteur d'Attaque                                                                                                                                                                                                                               |
+| :-------------- | :---------------- | :---------------------------------------- | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **storybook**   | `10.0.0 - 10.6.1` | GHSA-f2ph-cmg5-wxc8 / GHSA-px85-f4q5-jh77 | **CRITIQUE** | Injection de code arbitraire à distance via le serveur de dev Storybook et absence de validation d'origine dans la prévisualisation. Si un développeur ou une instance publique fait tourner Storybook, un site tiers malveillant peut exécuter du code. |
+| **shell-quote** | `1.8.4 - 1.10.0`  | GHSA-pqg4-j6r4-53mv                       | **CRITIQUE** | Injection de commande shell via des séparateurs de ligne après un bloc `{ comment }`.                                                                                                                                                                    |
 
 ### 2.2. Vulnérabilités Élevées (Haute Priorité)
 
-| Paquet | Versions | CVE / Advisory | Gravité | Risque & Vecteur d'Attaque |
-| :--- | :--- | :--- | :--- | :--- |
-| **sharp** | `<0.35.5` | GHSA-wq5f-xc86-pv6w (CVE-2026-96889) | **ÉLEVÉE** | Faille mémoire dans `librsvg` intégrée pouvant mener à un crash serveur ou exécution de code lors du traitement de formats SVG malformés. |
-| **undici** | `4.0.0 - 6.29.0` | GHSA-4qv8-2p9j-2685, GHSA-4w7w-5xrc-9h26 | **ÉLEVÉE** | Déni de service par consommation mémoire non bornée (EventSource parser) et fuite de données inter-utilisateurs via redirections cross-origin. |
-| **zod** | `<4.6.6` (actuel `^4.1.12`) | GHSA-mrhx-c7xc-m3w5 | **ÉLEVÉE** | Épuisement mémoire / DoS sur la validation de collections volumineuses avec contraintes. |
-| **webpack-dev-middleware** | `<7.4.5` | GHSA-g84c-rxfj-3j2c | **ÉLEVÉE** | Path traversal via `publicPath` non terminé par un slash. |
-| **vite** | `<=6.4.3` | GHSA-9jrq-w75r-8gcw, GHSA-r825-w8mm-5pxw | **ÉLEVÉE** | Exécution de commandes et cross-origin script execution via middleware personnalisé. |
-| **source-map-js** | `1.0.0 - 1.2.1` | GHSA-68fv-2mgg-jv7q | **ÉLEVÉE** | DoS de l'event loop via décalages de section source-map indexés. |
+| Paquet                     | Versions                    | CVE / Advisory                           | Gravité    | Risque & Vecteur d'Attaque                                                                                                                     |
+| :------------------------- | :-------------------------- | :--------------------------------------- | :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| **sharp**                  | `<0.35.5`                   | GHSA-wq5f-xc86-pv6w (CVE-2026-96889)     | **ÉLEVÉE** | Faille mémoire dans `librsvg` intégrée pouvant mener à un crash serveur ou exécution de code lors du traitement de formats SVG malformés.      |
+| **undici**                 | `4.0.0 - 6.29.0`            | GHSA-4qv8-2p9j-2685, GHSA-4w7w-5xrc-9h26 | **ÉLEVÉE** | Déni de service par consommation mémoire non bornée (EventSource parser) et fuite de données inter-utilisateurs via redirections cross-origin. |
+| **zod**                    | `<4.6.6` (actuel `^4.1.12`) | GHSA-mrhx-c7xc-m3w5                      | **ÉLEVÉE** | Épuisement mémoire / DoS sur la validation de collections volumineuses avec contraintes.                                                       |
+| **webpack-dev-middleware** | `<7.4.5`                    | GHSA-g84c-rxfj-3j2c                      | **ÉLEVÉE** | Path traversal via `publicPath` non terminé par un slash.                                                                                      |
+| **vite**                   | `<=6.4.3`                   | GHSA-9jrq-w75r-8gcw, GHSA-r825-w8mm-5pxw | **ÉLEVÉE** | Exécution de commandes et cross-origin script execution via middleware personnalisé.                                                           |
+| **source-map-js**          | `1.0.0 - 1.2.1`             | GHSA-68fv-2mgg-jv7q                      | **ÉLEVÉE** | DoS de l'event loop via décalages de section source-map indexés.                                                                               |
 
 ### 2.3. Failles Next-Auth & Nodemailer (Risque Opérationnel)
 
@@ -126,30 +127,30 @@ Le scan automatisé via `npm audit` remonte **117 vulnérabilités** :
 
 ### 4.1. Organismes de Déclaration (SACD & SACEM)
 
-| Tiers | Mode d'Intégration | Données Échangées | Risques Identifiés & Sécurité |
-| :--- | :--- | :--- | :--- |
-| **SACD** | API SOAP/HTTP REST (`auto-access.json`, `ExploitFileTransmitETicketingDeclarationWS`) | Données billetterie, recettes, dépenses de cession, SIREN diffuseur/producteur | Authentification via hash MD5 du mot de passe (`this.md5Password`) transmis en POST. Les communications doivent obligatoirement se faire en HTTPS strict. Risque d'erreur métier silencieuse si l'API SACD renvoie du JSON dans un statut HTTP 200 au lieu de XML (contournement géré dans le code mais fragile). |
-| **SACEM** | Génération de PDF et transmission par email via Nodemailer (`DeclarationToSacemAgency`) | Synthèse financière, nombre de billets, répartition des jauges, adresses, contacts | Le routage vers l'agence dépend de la table `SacemAgency` issue d'un fichier CSV (`./data/sacem-agencies.csv`). Si la base n'est pas synchronisée ou si le code postal est erroné, la déclaration peut être envoyée à la mauvaise agence ou échouer silencieusement. |
+| Tiers     | Mode d'Intégration                                                                      | Données Échangées                                                                  | Risques Identifiés & Sécurité                                                                                                                                                                                                                                                                                     |
+| :-------- | :-------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SACD**  | API SOAP/HTTP REST (`auto-access.json`, `ExploitFileTransmitETicketingDeclarationWS`)   | Données billetterie, recettes, dépenses de cession, SIREN diffuseur/producteur     | Authentification via hash MD5 du mot de passe (`this.md5Password`) transmis en POST. Les communications doivent obligatoirement se faire en HTTPS strict. Risque d'erreur métier silencieuse si l'API SACD renvoie du JSON dans un statut HTTP 200 au lieu de XML (contournement géré dans le code mais fragile). |
+| **SACEM** | Génération de PDF et transmission par email via Nodemailer (`DeclarationToSacemAgency`) | Synthèse financière, nombre de billets, répartition des jauges, adresses, contacts | Le routage vers l'agence dépend de la table `SacemAgency` issue d'un fichier CSV (`./data/sacem-agencies.csv`). Si la base n'est pas synchronisée ou si le code postal est erroné, la déclaration peut être envoyée à la mauvaise agence ou échouer silencieusement.                                              |
 
 ### 4.2. Connecteurs de Billetterie
 
-| Billetterie | Protocole & Authentification | Flux de Données | Vulnérabilités & Risques |
-| :--- | :--- | :--- | :--- |
-| **Billetweb** | Clé publique + Clé secrète HTTP query params / headers | Événements, tarifs, catégories, participants | Rate limiting strict (90 req/min). Géré via `Bottleneck` mais peut causer des timeouts Scalingo (60s). |
-| **HelloAsso** | OAuth2 Client Credentials (Token éphémère) | Formulaires, collectes, paiements | Gestion correcte du cycle de vie du token OAuth2. Nécessite une gestion rigoureuse des scopes. |
-| **Mapado** | API Token Bearer HTTP | Séries, événements, tickets | Utilise le SDK `@hey-api/client-fetch`. |
-| **Shotgun** | API Access Key + Secret | Événements, ventes | Requêtes directes paginées. |
-| **Supersoniks** | Clé secrète + domaine client dynamique | Bordereaux de recettes, événements | Risque de SSRF sur le domaine client (`accessKey`), requête chargeant 100 000 000 items d'un coup (risque de crash mémoire). |
-| **SoTicket** | Clé secrète + domaine client dynamique | Clôtures et recettes | Même architecture que Supersoniks. |
+| Billetterie     | Protocole & Authentification                           | Flux de Données                              | Vulnérabilités & Risques                                                                                                     |
+| :-------------- | :----------------------------------------------------- | :------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **Billetweb**   | Clé publique + Clé secrète HTTP query params / headers | Événements, tarifs, catégories, participants | Rate limiting strict (90 req/min). Géré via `Bottleneck` mais peut causer des timeouts Scalingo (60s).                       |
+| **HelloAsso**   | OAuth2 Client Credentials (Token éphémère)             | Formulaires, collectes, paiements            | Gestion correcte du cycle de vie du token OAuth2. Nécessite une gestion rigoureuse des scopes.                               |
+| **Mapado**      | API Token Bearer HTTP                                  | Séries, événements, tickets                  | Utilise le SDK `@hey-api/client-fetch`.                                                                                      |
+| **Shotgun**     | API Access Key + Secret                                | Événements, ventes                           | Requêtes directes paginées.                                                                                                  |
+| **Supersoniks** | Clé secrète + domaine client dynamique                 | Bordereaux de recettes, événements           | Risque de SSRF sur le domaine client (`accessKey`), requête chargeant 100 000 000 items d'un coup (risque de crash mémoire). |
+| **SoTicket**    | Clé secrète + domaine client dynamique                 | Clôtures et recettes                         | Même architecture que Supersoniks.                                                                                           |
 
 ### 4.3. Services d'Infrastructure et d'Observabilité
 
-| Service | Rôle | Flux & Authentification | Points d'Attention Sécurité |
-| :--- | :--- | :--- | :--- |
-| **Scaleway & Brevo** | Envoi d'emails transactionnels (primaire et fallback) | SMTP TLS (ports 465 / 587) | Les credentials SMTP doivent être impérativement distincts entre dev et prod. Risque d'usurpation de réputation de domaine si les enregistrements SPF/DKIM/DMARC ne sont pas rigoureusement surveillés. |
-| **Crisp** | Chat de support utilisateur | Script client + signature cryptographique HMAC backend | La signature HMAC (`CRISP_SIGNING_SECRET_KEY`) empêche l'usurpation d'identité sur le chat en production. Néanmoins, le CSP requiert l'autorisation de multiples domaines Crisp (`*.crisp.chat`, `wss://client.relay.crisp.chat/`). |
-| **Sentry** | Suivi d'erreurs | DSN client et serveur | Risque de fuite de données nominatives ou de tokens dans les traces. Un filtre `rrweb` et une exclusion des `BusinessError` sont en place, mais un audit régulier des données capturées est indispensable. |
-| **Metabase** | Dashboarding / Business Intelligence | Connexion directe PostgreSQL (schéma isolé `metabase` + utilisateur dédié restreint) | Le document TAD mentionne l'absence de 2FA natif sur Metabase. L'accès direct à la base de données via un utilisateur restreint limite l'impact mais requiert une isolation stricte des colonnes contenant des mots de passe ou des clés d'API. |
+| Service              | Rôle                                                  | Flux & Authentification                                                              | Points d'Attention Sécurité                                                                                                                                                                                                                     |
+| :------------------- | :---------------------------------------------------- | :----------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scaleway & Brevo** | Envoi d'emails transactionnels (primaire et fallback) | SMTP TLS (ports 465 / 587)                                                           | Les credentials SMTP doivent être impérativement distincts entre dev et prod. Risque d'usurpation de réputation de domaine si les enregistrements SPF/DKIM/DMARC ne sont pas rigoureusement surveillés.                                         |
+| **Crisp**            | Chat de support utilisateur                           | Script client + signature cryptographique HMAC backend                               | La signature HMAC (`CRISP_SIGNING_SECRET_KEY`) empêche l'usurpation d'identité sur le chat en production. Néanmoins, le CSP requiert l'autorisation de multiples domaines Crisp (`*.crisp.chat`, `wss://client.relay.crisp.chat/`).             |
+| **Sentry**           | Suivi d'erreurs                                       | DSN client et serveur                                                                | Risque de fuite de données nominatives ou de tokens dans les traces. Un filtre `rrweb` et une exclusion des `BusinessError` sont en place, mais un audit régulier des données capturées est indispensable.                                      |
+| **Metabase**         | Dashboarding / Business Intelligence                  | Connexion directe PostgreSQL (schéma isolé `metabase` + utilisateur dédié restreint) | Le document TAD mentionne l'absence de 2FA natif sur Metabase. L'accès direct à la base de données via un utilisateur restreint limite l'impact mais requiert une isolation stricte des colonnes contenant des mots de passe ou des clés d'API. |
 
 ---
 
