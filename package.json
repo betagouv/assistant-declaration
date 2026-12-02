@@ -269,7 +269,7 @@
     "parse-github-url": "^1.0.4",
     "path-browserify": "^1.0.1",
     "postcss-loader": "^8.2.1",
-    "prisma": "7.10.1",
+    "prisma": "^7.10.1",
     "raw-loader": "^4.0.2",
     "sass": "^1.108.1",
     "serve": "^14.2.7",
