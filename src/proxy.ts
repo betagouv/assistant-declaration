@@ -156,53 +156,8 @@ export async function proxy(request: NextRequest) {
         secret: process.env.NEXT_AUTH_SECRET,
       });
 
-      if (url.pathname === '/mfa') {
-        if (!token?.sub) {
-          // Not authenticated: go to sign-in
-          return NextResponse.redirect(new URL('/auth/sign-in', request.url));
-        }
-
-        // Check MFA status directly from database (token may be stale)
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.sub },
-          select: { mfaEnabled: true, mfaLastVerifiedAt: true },
-        });
-
-        // Calculate if MFA is verified (within 3 hours)
-        let mfaVerified = false;
-        if (dbUser?.mfaLastVerifiedAt) {
-          const timeSinceVerification = Date.now() - dbUser.mfaLastVerifiedAt.getTime();
-          mfaVerified = timeSinceVerification < Number(process.env.MFA_VERIFICATION_TIMEOUT_MINUTES || 180) * 60 * 1000;
-        }
-
-        // MFA fully done: go to dashboard
-        if (dbUser?.mfaEnabled && mfaVerified) {
-          return NextResponse.redirect(new URL('/dashboard', request.url));
-        }
-
-        // Otherwise (setup or verification pending): let the page render
-        return NextResponse.next();
-      }
-
       if (token?.sub) {
-        // Check MFA status directly from database (token may be stale)
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.sub },
-          select: { mfaEnabled: true, mfaLastVerifiedAt: true },
-        });
-
-        // Calculate if MFA is verified (within 3 hours)
-        let mfaVerified = false;
-        if (dbUser?.mfaLastVerifiedAt) {
-          const timeSinceVerification = Date.now() - dbUser.mfaLastVerifiedAt.getTime();
-          mfaVerified = timeSinceVerification < Number(process.env.MFA_VERIFICATION_TIMEOUT_MINUTES || 180) * 60 * 1000;
-        }
-
-        // Force all users to use MFA: if not enabled OR not verified, redirect to /mfa
-        if (!dbUser?.mfaEnabled || !mfaVerified) {
-          // Redirect to MFA verification page (root route, not inside visitor-only layout)
-          return NextResponse.redirect(new URL('/mfa', request.url));
-        }
+        // User is authenticated
       }
     } catch (error) {
       console.error('[middleware] Error checking MFA status:', error);
