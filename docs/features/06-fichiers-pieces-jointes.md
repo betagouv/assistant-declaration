@@ -1,6 +1,7 @@
 # Feature 06 : Fichiers & Pièces Jointes
 
 ## 1. Description Fonctionnelle
+
 Permet aux déclarants de téléverser des documents justificatifs requis par les organismes (contrats artistiques, programmes d'œuvres jouées, états de billetterie certifiés), de prévisualiser ces documents dans l'interface et de les associer aux séries de représentations.
 
 ---
@@ -24,10 +25,12 @@ L'application implémente le protocole standard ouvert **Tus** (Resumable File U
 ```
 
 ### 2.1. Client Frontend
+
 - Librairie `@uppy/core` avec plugin `@uppy/tus` et `@uppy/drag-drop` (`src/components/uploader/`).
 - Prise en charge du téléversement par morceaux, reprise automatique sur perte de connexion et barre de progression.
 
 ### 2.2. Serveur Tus (`src/pages/api/upload/[[...file]].ts`)
+
 - Définition `bodyParser: false` pour laisser le serveur Tus gérer le streaming des octets.
 - Répertoire tampon local : `./.files/`.
 - Hook `onUploadCreate` :
@@ -45,6 +48,7 @@ L'application implémente le protocole standard ouvert **Tus** (Resumable File U
 ## 3. Sécurité du Téléchargement (`/api/file/[fileId]`)
 
 Pour consulter ou télécharger un fichier privé :
+
 1. Le client ne dispose pas d'une URL publique statique.
 2. Le backend génère une URL signée temporaire via `generateSignedAttachmentLink` (`src/server/routers/common/attachment.ts`).
 3. Le lien contient un token JWT signé (`HS256`) avec le secret `FILE_AUTH_SECRET` et les claims :
@@ -57,6 +61,7 @@ Pour consulter ou télécharger un fichier privé :
 ---
 
 ## 4. Modèles de Données Impliqués
+
 - `Attachment` :
   - `kind` : `EVENT_SERIE_DOCUMENT`.
   - `contentType` : Type MIME validé (ex. `application/pdf`).
@@ -70,6 +75,7 @@ Pour consulter ou télécharger un fichier privé :
 ---
 
 ## 5. Cycle de Vie et Nettoyage des Orphelins
+
 1. Lorsqu'un utilisateur téléverse un fichier, il est créé en statut `PENDING_UPLOAD`.
 2. Lors de la soumission du formulaire de série, la fonction `formatSafeAttachmentsToProcess` passe le statut à `VALID`.
 3. Si un utilisateur téléverse un fichier mais quitte la page sans enregistrer, le fichier reste orphelin en base.
@@ -78,5 +84,6 @@ Pour consulter ou télécharger un fichier privé :
 ---
 
 ## 6. Points d'Attention & Maintenance
+
 - **Anti-Pattern ByteA en base de données** : Le stockage de fichiers binaires directement dans PostgreSQL sature la RAM et ralentit les sauvegardes Scalingo. Une migration vers du stockage d'objets (S3 / Scalingo Object Storage) est planifiée en priorité P3.
 - **Empreinte mémoire temporaire** : `fs.readFileSync` dans `onUploadFinish` charge l'intégralité du fichier en RAM. Surveiller la consommation mémoire en cas de téléversement simultané de plusieurs pièces jointes volumineuses.
