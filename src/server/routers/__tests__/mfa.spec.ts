@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
-import { authenticator } from '@otplib/preset-default';
+import { authenticator } from '@otplib/v12-adapter';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';

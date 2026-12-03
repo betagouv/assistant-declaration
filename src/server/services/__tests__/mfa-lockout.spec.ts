@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import { authenticator } from '@otplib/preset-default';
+import { authenticator } from '@otplib/v12-adapter';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
@@ -16,7 +16,7 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg(pool),
 });
 
-const TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+const TOTP_SECRET = 'M3T2JUNTOQ67RCXEIXXF22NVKM';
 
 describe('MFA lockout', () => {
   let testUser: any;

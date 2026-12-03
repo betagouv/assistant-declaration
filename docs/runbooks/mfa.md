@@ -68,6 +68,7 @@ npx tsx scripts/reset-mfa.js <email_utilisateur>
    ```
 
 3. **Migrer les secrets existants :**
+
    - Chiffrer les secrets TOTP avec la nouvelle clé
    - Désactiver la clé ancienne
    - **Sans migration, tous les utilisateurs doivent se ré-enrôler** (perdre leur secret TOTP)
@@ -93,6 +94,7 @@ npx tsx scripts/reset-mfa.js <email_utilisateur>
    ```
 
 3. **Tests :**
+
    - Exécuter la suite de tests unitaires
    - Tester l'authentification MFA en environnement de staging
    - Vérifier la compatibilité avec les applications d'authentification courantes

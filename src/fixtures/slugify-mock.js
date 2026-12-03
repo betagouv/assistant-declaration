@@ -1,1 +1,3 @@
-export default (input) => input.toLowerCase().replace(/\s+/g, '-');
+export default function slugifyMock(input) {
+  return input.toLowerCase().replace(/\s+/g, '-');
+}

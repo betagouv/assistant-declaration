@@ -17,8 +17,9 @@ export const mfaRouter = router({
    * Generate a new TOTP secret and return QR code for setup.
    * Fails if MFA is already enabled (prevents overwriting active secret).
    */
-  setupMfaSecret: protectedMfaProcedure.mutation(async ({ ctx }) => {
+  setupMfaSecret: privateProcedure.mutation(async ({ ctx }) => {
     const { prisma, user } = ctx;
+    console.log('[mfa] setupMfaSecret called for user:', user.id);
     try {
       // Check if MFA is already enabled (from DB, not ctx.user)
       const dbUser = await prisma.user.findUnique({
@@ -58,6 +59,7 @@ export const mfaRouter = router({
 
       return { qrCode };
     } catch (e) {
+      console.error('[mfa] setupMfaSecret error:', e);
       throw e;
     }
   }),
