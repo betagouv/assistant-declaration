@@ -20,6 +20,7 @@ dotenv.config({ path: path.resolve(import.meta.dirname, './.env.jest.local') });
 // Add any custom config to be passed to Jest
 const customJestConfig: Parameters<typeof createJestConfig>[0] = {
   preset: 'ts-jest',
+  setupFiles: ['<rootDir>/src/fixtures/text-encoder-polyfill.js'],
   setupFilesAfterEnv: [],
   moduleDirectories: ['node_modules', '<rootDir>/'],
   moduleNameMapper: {
@@ -31,6 +32,8 @@ const customJestConfig: Parameters<typeof createJestConfig>[0] = {
     '@codegouvfr/react-dsfr/Button': '<rootDir>/src/fixtures/react-dsfr-mock.js',
     '@codegouvfr/react-dsfr/Badge': '<rootDir>/src/fixtures/react-dsfr-mock.js',
     '@codegouvfr/react-dsfr/Alert': '<rootDir>/src/fixtures/react-dsfr-mock.js',
+    '@otplib/v12-adapter': '<rootDir>/src/fixtures/otplib-v12-adapter-mock.js',
+    superjson: '<rootDir>/src/fixtures/superjson-mock.js',
     '\\.email\\.scss\\?raw$': '<rootDir>/src/fixtures/rawImportMock.js',
     '\\.storybook\\.scss\\?raw$': '<rootDir>/src/fixtures/rawImportMock.js',
     ...(fullTsconfig.config.compilerOptions && fullTsconfig.config.compilerOptions.paths
@@ -40,7 +43,9 @@ const customJestConfig: Parameters<typeof createJestConfig>[0] = {
   testEnvironment: 'jest-environment-jsdom',
   modulePathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/data/', '<rootDir>/dist/'],
   testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/data/', '<rootDir>/dist/', '<rootDir>/node_modules/'],
-  transformIgnorePatterns: [],
+  transformIgnorePatterns: [
+    'node_modules/(?!superjson|@trpc/server|@trpc/client|@trpc/react-query|@tanstack/react-query|@prisma/client|@prisma/adapter-pg|@otplib|@scure)',
+  ],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   transform: {
     '\\.ts$': [

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs';
 
 import { SessionProvider } from '@ad/src/proxies/next-auth/react';
 import { getTRPCMock } from '@ad/src/server/mock/trpc';

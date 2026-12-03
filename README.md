@@ -210,7 +210,8 @@ For each build and runtime (since they are shared), you should have set some env
 - `MAINTENANCE_API_KEY`: [SECRET] _(random string that can be generated with `openssl rand -base64 64`. Note this is needed to perform maintenance through dedicated API endpoints)_
 - `FILE_AUTH_SECRET`: [SECRET] _(random string that can be generated with `openssl rand -base64 64`. Note this token is just for the short-lived read permission of private attachments)_
 - `NEXT_AUTH_SECRET`: [SECRET] _(random string that can be generated with `openssl rand -base64 64`. Note that if this secret is lost, all users will have to log in again)_
-- `NEXT_PUBLIC_APP_BASE_URL`: [TO_DEFINE] _(must be the root URL to access the application, format `https://xxx.yyy.zzz`)_
+- `NEXT_PUBLIC_APP_BASE_URL`: [TO_DEFINE] _(must be the root URL to access the application, format `https://xxx.yyy.zzz`. For local development on a non-localhost IP (e.g., `http://192.168.1.11:3000`), set this variable in your `.env.local` file to ensure all generated URLs use the correct host instead of `localhost`.)_
+- `ALLOWED_DEV_ORIGINS`: [OPTIONAL] _(comma-separated list of origins allowed in development, e.g., `192.168.1.11`. If not set, the default `allowedDevOrigins` in next.config.ts is used. Set this when accessing the app from a different machine on the local network.)_
 - `CRISP_SIGNING_SECRET_KEY`: [SECRET] _(this secret is generated from your Crisp account and depends on the development or production environment)_
 - `NEXT_PUBLIC_MATOMO_URL`: [PROVIDED] _(format `https://xxx.yyy.zzz/`)_
 - `NEXT_PUBLIC_MATOMO_SITE_ID`: [GENERATED] _(number format)_
