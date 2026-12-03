@@ -1,4 +1,4 @@
-import { authenticator } from '@otplib/preset-default';
+import { authenticator } from '@otplib/v12-adapter';
 
 import { generateQrCode, generateTotpSecret, getTotpUri, verifyTotp } from '../totp';
 
@@ -44,10 +44,13 @@ describe('TOTP Service', () => {
       expect(uri).toContain('issuer=My%20App');
     });
 
-    it('specifies 6 digits and 30 second period', () => {
+    it('relies on default 6 digits and 30 second period (omitted from URI)', () => {
       const uri = getTotpUri('JBSWY3DPEHPK3PXP', 'user@example.com');
-      expect(uri).toContain('digits=6');
-      expect(uri).toContain('period=30');
+      // otplib v13 omits parameters that match the RFC 6238 defaults (6 digits,
+      // 30 s period); authenticator apps apply those defaults automatically.
+      expect(uri).not.toContain('digits=');
+      expect(uri).not.toContain('period=');
+      expect(uri).toMatch(/^otpauth:\/\/totp\//);
     });
   });
 
@@ -105,8 +108,8 @@ describe('TOTP Service', () => {
 
 function generateCodeForSecret(secret: string, windowOffset = 0): string {
   // Mirror production: the secret is Base32 and codes are generated with the
-  // preset-default authenticator (keyDecoder = base32). `clone()` keeps the
+  // v12-adapter authenticator (keyDecoder = base32). `create()` keeps the
   // plugin options while shifting the epoch by `windowOffset` 30s steps to
   // simulate a code from another time window.
-  return authenticator.clone({ epoch: Date.now() + windowOffset * 30000 }).generate(secret);
+  return authenticator.create({ epoch: Date.now() + windowOffset * 30000 }).generate(secret);
 }
