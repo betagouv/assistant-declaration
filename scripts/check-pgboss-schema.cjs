@@ -30,9 +30,7 @@ async function main() {
   await client.connect();
 
   try {
-    const res = await client.query(
-      `SELECT version FROM pgboss.version`
-    );
+    const res = await client.query(`SELECT version FROM pgboss.version`);
 
     let version = res.rows[0]?.version;
     // pg-boss stores the version as a string like '24' or as a number
