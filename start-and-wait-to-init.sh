@@ -5,6 +5,14 @@
 # because unfortunately Next.js does not provide a proper way to use a startup callback
 #
 
+# Apply pending database migrations before starting the server.
+# Scalingo ignores the `release` Procfile entry, so this must happen at boot.
+echo "Apply pending Prisma migrations..."
+node ./dist/scripts/migrate-deploy.cjs || { echo "ERROR: Prisma migrations failed"; exit 1; }
+
+echo "Check pg-boss schema..."
+node ./dist/scripts/check-pgboss-schema.cjs || { echo "ERROR: pg-boss schema check failed"; exit 1; }
+
 echo "Start the server in background"
 node ./dist/server.js &
 
