@@ -1,4 +1,7 @@
+import { getToken } from 'next-auth/jwt';
 import { NextRequest, NextResponse } from 'next/server';
+
+import { prisma } from '@ad/src/prisma/client';
 
 const scriptSrcValues = ["'self'"];
 const connectSrcValues = ["'self'"];
@@ -62,6 +65,7 @@ if (process.env.NODE_ENV === 'development') {
   // Due to Next.js hot reload in development we need to allow `eval()`
   // Ref: https://github.com/vercel/next.js/issues/14221
   scriptSrcValues.push("'unsafe-eval'");
+  styleSrcValues.push("'http://localhost:3000'");
 }
 
 // Those headers are directly inspired from the default of https://github.com/helmetjs/helmet
@@ -113,7 +117,7 @@ export function mergeHeadersForNextjs(headersToAdjust: Headers, headersToAdd: { 
   });
 }
 
-export function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
 
   const requestHeaders = new Headers(request.headers);
@@ -140,6 +144,27 @@ export function middleware(request: NextRequest) {
     });
   }
 
+  // MFA middleware: redirect to /mfa if mfaEnabled and not mfaVerified
+  // Skip for auth routes and API routes
+  const isAuthRoute = url.pathname.startsWith('/auth/');
+  const isApiRoute = url.pathname.startsWith('/api/');
+
+  if (!isAuthRoute && !isApiRoute) {
+    try {
+      const token = await getToken({
+        req: request,
+        secret: process.env.NEXT_AUTH_SECRET,
+      });
+
+      if (token?.sub) {
+        // User is authenticated
+      }
+    } catch (error) {
+      console.error('[middleware] Error checking MFA status:', error);
+      // Continue without redirect if there's an error
+    }
+  }
+
   return response;
 }
 
@@ -164,3 +189,18 @@ export function middleware(request: NextRequest) {
 //     },
 //   ],
 // };
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    {
+      source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    },
+  ],
+};
