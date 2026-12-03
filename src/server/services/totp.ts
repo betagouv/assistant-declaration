@@ -1,4 +1,4 @@
-import { authenticator } from '@otplib/preset-default';
+import { authenticator } from '@otplib/v12-adapter';
 import QRCode from 'qrcode-svg';
 
 const TOTP_OPTIONS = {
