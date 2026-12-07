@@ -27,6 +27,8 @@ export const config = {
     // This will tell Next.js to not parse the body as tus requires
     // Implicitly it avoids having the default body size limit of 1MB (`bodyParser.sizeLimit`)
     bodyParser: false,
+    // Disable compression for tus uploads - conflicts with srvx flat headers
+    compress: false,
   },
 };
 

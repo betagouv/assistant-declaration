@@ -66,7 +66,7 @@ export async function synchronizeDataFromTicketingSystems(organizationId: string
     async (tx) => {
       const lockResult = await tx.$queryRaw<
         [{ pg_try_advisory_xact_lock: boolean }]
-      >`SELECT pg_try_advisory_xact_lock(hashtext('ticketing_systems_synchronization_${organizationId}'));`;
+      >`SELECT pg_try_advisory_xact_lock(hashtext('ticketing_systems_synchronization_' || ${organizationId}));`;
 
       if (lockResult[0].pg_try_advisory_xact_lock !== true) {
         throw anotherTicketingSystemSynchronizationOngoingError;

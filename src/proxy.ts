@@ -1,5 +1,8 @@
+import { existsSync } from 'fs';
 import { getToken } from 'next-auth/jwt';
 import { NextRequest, NextResponse } from 'next/server';
+
+import { prisma } from '@ad/src/prisma/client';
 
 import { prisma } from '@ad/src/prisma/client';
 
@@ -66,6 +69,7 @@ if (process.env.NODE_ENV === 'development') {
   // Ref: https://github.com/vercel/next.js/issues/14221
   scriptSrcValues.push("'unsafe-eval'");
   styleSrcValues.push("'http://localhost:3000'");
+  styleSrcValues.push("'http://localhost:3000'");
 }
 
 // Those headers are directly inspired from the default of https://github.com/helmetjs/helmet
@@ -117,8 +121,22 @@ export function mergeHeadersForNextjs(headersToAdjust: Headers, headersToAdd: { 
   });
 }
 
+let migrating = true;
+
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+
+  // Check migration status (skip health endpoint)
+  try {
+    if (migrating && !request.nextUrl.pathname.startsWith('/health')) {
+      if (existsSync('/tmp/.migrating')) {
+        return NextResponse.json({ error: 'Application is migrating, please retry in a moment' }, { status: 503 });
+      }
+      migrating = false;
+    }
+  } catch (e) {
+    // Ignore fs errors
+  }
 
   const requestHeaders = new Headers(request.headers);
   const response = NextResponse.next({
@@ -142,6 +160,27 @@ export async function proxy(request: NextRequest) {
       ...formatSecurityHeaders(nonce),
       'X-Nonce': nonce, // Needed to load external script that cannot specify custom response headers for CORS/CORP/COEP
     });
+  }
+
+  // MFA middleware: redirect to /mfa if mfaEnabled and not mfaVerified
+  // Skip for auth routes and API routes
+  const isAuthRoute = url.pathname.startsWith('/auth/');
+  const isApiRoute = url.pathname.startsWith('/api/');
+
+  if (!isAuthRoute && !isApiRoute) {
+    try {
+      const token = await getToken({
+        req: request,
+        secret: process.env.NEXT_AUTH_SECRET,
+      });
+
+      if (token?.sub) {
+        // User is authenticated
+      }
+    } catch (error) {
+      console.error('[middleware] Error checking MFA status:', error);
+      // Continue without redirect if there's an error
+    }
   }
 
   // MFA middleware: redirect to /mfa if mfaEnabled and not mfaVerified
@@ -189,6 +228,21 @@ export async function proxy(request: NextRequest) {
 //     },
 //   ],
 // };
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    {
+      source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    },
+  ],
+};
 
 export const config = {
   matcher: [
