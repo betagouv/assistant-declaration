@@ -1,6 +1,7 @@
 import { getToken } from 'next-auth/jwt';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { existsSync } from "fs";
 import { prisma } from '@ad/src/prisma/client';
 
 const scriptSrcValues = ["'self'"];
@@ -117,8 +118,25 @@ export function mergeHeadersForNextjs(headersToAdjust: Headers, headersToAdd: { 
   });
 }
 
+let migrating = true;
+
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  // Check migration status
+  try {
+    if (migrating) {
+      if (existsSync("/tmp/.migrating")) {
+        return NextResponse.json(
+          { error: "Application is migrating, please retry in a moment" },
+          { status: 503 }
+        );
+      }
+      migrating = false;
+    }
+  } catch (e) {
+    // Ignore fs errors
+  }
+
 
   const requestHeaders = new Headers(request.headers);
   const response = NextResponse.next({

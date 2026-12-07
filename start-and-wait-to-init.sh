@@ -1,22 +1,18 @@
 #!/bin/sh
 
-#
-# We trigger an init endpoint to set up all async processes like cron scheduling
-# because unfortunately Next.js does not provide a proper way to use a startup callback
-#
-
-# Apply pending database migrations before starting the server.
-# Scalingo ignores the `release` Procfile entry, so this must happen at boot.
+# Signal that migration is in progress
+echo "1" > /tmp/.migrating
 echo "Apply pending Prisma migrations..."
-node ./dist/scripts/migrate-deploy.cjs || { echo "ERROR: Prisma migrations failed"; exit 1; }
+node ./dist/scripts/migrate-deploy.cjs || { echo "ERROR: Prisma migrations failed"; rm -f /tmp/.migrating; exit 1; }
 
 echo "Check pg-boss schema..."
-node ./dist/scripts/check-pgboss-schema.cjs || { echo "ERROR: pg-boss schema check failed"; exit 1; }
+node ./dist/scripts/check-pgboss-schema.cjs || { echo "ERROR: pg-boss schema check failed"; rm -f /tmp/.migrating; exit 1; }
 
-echo "Start the server in background"
+# Migration complete - remove signal
+rm -f /tmp/.migrating
+
+echo "Start the server"
 node ./dist/server.js &
-
-# Store the server process ID
 next_pid=$!
 
 stop_server() {
@@ -24,44 +20,28 @@ stop_server() {
   kill $next_pid
   exit 0
 }
-
-# Bind the callback to the SIGINT signal to shut down the background process properly
 trap stop_server INT
 
-check_server_and_init() {
-  timeout=15
-  counter=0
+# Wait for server readiness then init services
+timeout=15
+counter=0
+host="$HOSTNAME:$PORT"
 
-  host="$HOSTNAME:$PORT"
-  healthcheck_url="http://$host"
+while true; do
+  response=$(curl --write-out %{http_code} --silent --output /dev/null "http://$host" 2>/dev/null)
+  if [ "$response" = "200" ] || [ "$response" = "301" ] || [ "$response" = "302" ] || [ "$response" = "307" ]; then
+    break
+  fi
+  if [ $counter -eq $timeout ]; then
+    echo "Error: server not ready"
+    kill $next_pid
+    exit 1
+  fi
+  sleep 1
+  counter=$((counter+1))
+done
 
-  while true; do
-    response=$(curl --write-out %{http_code} --silent --output /dev/null "$healthcheck_url")
-    if [ "$response" = "200" ] || [ "$response" = "301" ] || [ "$response" = "302" ] || [ "$response" = "307" ]; then # Looking for redirections since the root became another page
-      break
-    fi
+curl http://$host/api/init
+echo "Services initialized"
 
-    if [ $counter -eq $timeout ]; then
-      echo "Error: the Next.js server is not ready within the expected timeframe"
-
-      # Kill the server since it has no reason to continue
-      kill $next_pid
-      exit 1
-    fi
-
-    echo "the Next.js server is not yet ready on $healthcheck_url"
-
-    sleep 1
-    counter=$((counter+1))
-  done
-
-  curl http://$host/api/init
-}
-
-# In parallel wait for the server readiness to init some services
-check_server_and_init
-
-# Wait for the Next.js server to return
-wait
-
-echo "The wait instruction has exited normally"
+wait $next_pid
