@@ -1,3 +1,4 @@
+import { existsSync } from 'fs';
 import { getToken } from 'next-auth/jwt';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -117,8 +118,22 @@ export function mergeHeadersForNextjs(headersToAdjust: Headers, headersToAdd: { 
   });
 }
 
+let migrating = true;
+
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+
+  // Check migration status (skip health endpoint)
+  try {
+    if (migrating && !request.nextUrl.pathname.startsWith('/health')) {
+      if (existsSync('/tmp/.migrating')) {
+        return NextResponse.json({ error: 'Application is migrating, please retry in a moment' }, { status: 503 });
+      }
+      migrating = false;
+    }
+  } catch (e) {
+    // Ignore fs errors
+  }
 
   const requestHeaders = new Headers(request.headers);
   const response = NextResponse.next({
