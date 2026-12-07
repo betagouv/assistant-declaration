@@ -23,7 +23,7 @@ stop_server() {
 trap stop_server INT
 
 # Wait for server readiness then init services
-timeout=15
+timeout=10
 counter=0
 host="$HOSTNAME:$PORT"
 
