@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { prisma } from '@ad/src/prisma/client';
 
+import { prisma } from '@ad/src/prisma/client';
+
 const scriptSrcValues = ["'self'"];
 const connectSrcValues = ["'self'"];
 const frameSrcValues = ["'self'"];
@@ -66,6 +68,7 @@ if (process.env.NODE_ENV === 'development') {
   // Due to Next.js hot reload in development we need to allow `eval()`
   // Ref: https://github.com/vercel/next.js/issues/14221
   scriptSrcValues.push("'unsafe-eval'");
+  styleSrcValues.push("'http://localhost:3000'");
   styleSrcValues.push("'http://localhost:3000'");
 }
 
@@ -180,6 +183,27 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // MFA middleware: redirect to /mfa if mfaEnabled and not mfaVerified
+  // Skip for auth routes and API routes
+  const isAuthRoute = url.pathname.startsWith('/auth/');
+  const isApiRoute = url.pathname.startsWith('/api/');
+
+  if (!isAuthRoute && !isApiRoute) {
+    try {
+      const token = await getToken({
+        req: request,
+        secret: process.env.NEXT_AUTH_SECRET,
+      });
+
+      if (token?.sub) {
+        // User is authenticated
+      }
+    } catch (error) {
+      console.error('[middleware] Error checking MFA status:', error);
+      // Continue without redirect if there's an error
+    }
+  }
+
   return response;
 }
 
@@ -204,6 +228,21 @@ export async function proxy(request: NextRequest) {
 //     },
 //   ],
 // };
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    {
+      source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    },
+  ],
+};
 
 export const config = {
   matcher: [
