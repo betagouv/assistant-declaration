@@ -15,7 +15,7 @@
     "dev:app:command": "dotenv-run-script .env.test -- dev:app:command:unsecure",
     "dev:app:command:unsecure": "next dev --webpack",
     "dev:storybook": "only-include-used-icons && npm run dev:storybook:command",
-    "dev:storybook:command": "storybook dev -p 6006 --no-open",
+    "dev:storybook:command": "storybook dev -p 6006 --no-open --host 0.0.0.0",
     "build": "only-include-used-icons && concurrently --kill-others-on-fail -c \"auto\" \"npm:build:app:command\" \"npm:build:storybook:command\"",
     "build:test": "only-include-used-icons && concurrently --kill-others-on-fail -c \"auto\" \"npm:build:app:test:command\" \"npm:build:storybook:command\"",
     "build:app": "only-include-used-icons && npm run build:app:command",
@@ -203,12 +203,12 @@
     "@octokit/rest": "^22.0.1",
     "@otplib/preset-default": "^12.0.1",
     "@prettier/plugin-xml": "^3.4.2",
-    "@sentry/cli": "^3.8.2",
+    "@sentry/cli": "^3.8.4",
     "@sentry/profiling-node": "^11.24.0",
-    "@storybook/addon-a11y": "^10.6.6",
+    "@storybook/addon-a11y": "^10.6.10",
     "@storybook/addon-designs": "^12.0.0",
-    "@storybook/addon-docs": "^10.6.6",
-    "@storybook/addon-links": "^10.6.6",
+    "@storybook/addon-docs": "^10.6.10",
+    "@storybook/addon-links": "^10.6.10",
     "@storybook/nextjs": "^10.6.6",
     "@storybook/test": "^8.6.15",
     "@storybook/test-runner": "^0.26.1",
@@ -261,7 +261,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-mdx": "^3.10.1",
     "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-storybook": "^10.6.6",
+    "eslint-plugin-storybook": "^10.6.10",
     "eslint-plugin-testing-library": "^7.16.3",
     "filemanager-webpack-plugin": "^10.0.1",
     "get-tsconfig": "^4.14.3",
@@ -324,7 +324,7 @@
   },
   "packageManager": "npm@12.2.3",
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.15.0"
   },
   "browserslist": {
     "production": [

@@ -57,7 +57,7 @@ export const mfaRouter = router({
       const uri = getTotpUri(secret, user.email);
       const qrCode = generateQrCode(uri);
 
-      return { qrCode };
+      return { qrCode, uri };
     } catch (e) {
       console.error('[mfa] setupMfaSecret error:', e);
       throw e;
@@ -144,9 +144,11 @@ export const mfaRouter = router({
    */
   verifyMfaLogin: privateProcedure.input(MfaCodeSchema).mutation(async ({ ctx, input }) => {
     const { prisma, user } = ctx;
+    console.log('[mfa] verifyMfaLogin called for user:', user.id);
 
     // Verify code (service handles lockout and recording)
     const { success, locked, availableAttempts } = await verifyMfaWithLockout(prisma, user.id, input.code);
+    console.log('[mfa] verifyMfaWithLockout result:', { success, locked, availableAttempts });
 
     if (!success) {
       if (locked) {

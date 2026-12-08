@@ -28,7 +28,6 @@ const generateNextConfig = async (): Promise<NextConfig> => {
     allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS ? process.env.ALLOWED_DEV_ORIGINS.split(',') : ['localhost'],
     reactStrictMode: true,
     transpilePackages: ['@scure/base', '@otplib/plugin-crypto-noble', '@noble/hashes'], // otplib v13 chain is ESM-only; next/jest needs these transpiled for tests
-    allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS ? process.env.ALLOWED_DEV_ORIGINS.split(',') : [],
     pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md', 'mdx'], // Allow using Markdown for content pages like documentation
     output: process.env.NEXTJS_BUILD_OUTPUT_MODE ? (process.env.NEXTJS_BUILD_OUTPUT_MODE as 'standalone' | 'export') : 'standalone', // To debug locally the `next start` comment this line (it will avoid trying to mess with the assembling folders logic of standalone mode)
     env: {
