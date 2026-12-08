@@ -63,8 +63,8 @@ export const SetupMode: Story = {
           type: 'mutation',
           path: ['setupMfaSecret'],
           response: {
-            secret: 'JBSWY3DPEHPK3PXP',
             qrCode: MOCK_QR_CODE,
+            uri: 'otpauth://totp/AssistantDeclaration:test@example.com?secret=JBSWY3DPEHPK3PXP',
           },
         }),
         getTRPCMock({
