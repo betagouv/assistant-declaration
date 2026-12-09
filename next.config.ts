@@ -25,6 +25,7 @@ const generateNextConfig = async (): Promise<NextConfig> => {
   const appHumanVersion = await getHumanVersion();
 
   let standardModuleExports: any = {
+    allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS ? process.env.ALLOWED_DEV_ORIGINS.split(',') : ['localhost'],
     reactStrictMode: true,
     pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md', 'mdx'], // Allow using Markdown for content pages like documentation
     output: process.env.NEXTJS_BUILD_OUTPUT_MODE ? (process.env.NEXTJS_BUILD_OUTPUT_MODE as 'standalone' | 'export') : 'standalone', // To debug locally the `next start` comment this line (it will avoid trying to mess with the assembling folders logic of standalone mode)
