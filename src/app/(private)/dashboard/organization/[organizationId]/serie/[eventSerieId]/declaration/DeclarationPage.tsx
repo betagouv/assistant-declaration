@@ -432,11 +432,6 @@ export function DeclarationPage({ params: { organizationId, eventSerieId } }: De
     [setUiAttachments]
   );
 
-  const [tmpExpectedDeclarationTypes, setTmpExpectedDeclarationTypes] = useState<DeclarationTypeSchemaType[]>([]);
-  useEffect(() => {
-    setTmpExpectedDeclarationTypes(expectedDeclarationTypes);
-  }, [expectedDeclarationTypes, setTmpExpectedDeclarationTypes]);
-
   const [transmitDeclarationMutationError, setTransmitDeclarationMutationError] = useState<TRPCClientErrorLike<AppRouter> | Error | null>(null);
 
   const { computedStartAt, computedEndAt, eventsKeyFigures } = useMemo(() => {
@@ -1551,12 +1546,10 @@ export function DeclarationPage({ params: { organizationId, eventSerieId } }: De
                     buttons={[
                       {
                         doClosesModal: true,
-                        disabled: tmpExpectedDeclarationTypes.length === 0,
+                        disabled: expectedDeclarationTypes.length === 0,
                         children: "C'est parti !",
                         onClick: () => {
-                          setValue(`eventSerie.expectedDeclarationTypes`, tmpExpectedDeclarationTypes, {
-                            shouldDirty: true,
-                          });
+                          // tmpExpectedDeclarationTypes is now directly value (no temp state)
                         },
                       },
                     ]}
@@ -1588,11 +1581,9 @@ export function DeclarationPage({ params: { organizationId, eventSerieId } }: De
                                 nativeInputProps: {
                                   name: `checkbox-${declarationType}`,
                                   value: declarationType,
-                                  // checked: value.includes(declarationType),
-                                  checked: tmpExpectedDeclarationTypes.includes(declarationType),
+                                  checked: value.includes(declarationType),
                                   onChange: (event) => {
-                                    // const newSelectedDeclarationsTypes = new Set<DeclarationTypeSchemaType>(value);
-                                    const newSelectedDeclarationsTypes = new Set<DeclarationTypeSchemaType>(tmpExpectedDeclarationTypes);
+                                    const newSelectedDeclarationsTypes = new Set<DeclarationTypeSchemaType>(value);
 
                                     if (event.target.checked) {
                                       newSelectedDeclarationsTypes.add(declarationType);
@@ -1600,9 +1591,7 @@ export function DeclarationPage({ params: { organizationId, eventSerieId } }: De
                                       newSelectedDeclarationsTypes.delete(declarationType);
                                     }
 
-                                    // Must be validated by the
-                                    // onChange([...newSelectedDeclarationsTypes.values()]);
-                                    setTmpExpectedDeclarationTypes([...newSelectedDeclarationsTypes.values()]);
+                                    onChange([...newSelectedDeclarationsTypes.values()]);
                                   },
                                   onBlur: onBlur,
                                 },
