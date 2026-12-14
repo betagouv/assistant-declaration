@@ -1,23 +1,15 @@
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { jest } from '@jest/globals';
 import '@testing-library/jest-dom';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
 import { SacdIdInput } from './SacdIdField';
 
 describe('SacdIdInput', () => {
   it('accepts a 32-character hex string', async () => {
     const user = userEvent.setup();
     const onChange = jest.fn();
-    render(
-      <SacdIdInput
-        label="Identifiant SACD"
-        name="sacdId"
-        value={null}
-        onChange={onChange}
-        onBlur={jest.fn()}
-        ref={jest.fn()}
-      />
-    );
+    render(<SacdIdInput label="Identifiant SACD" name="sacdId" value={null} onChange={onChange} onBlur={jest.fn()} ref={jest.fn()} />);
 
     const input = screen.getByLabelText('Identifiant SACD') as HTMLInputElement;
     await user.type(input, 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4');
@@ -27,16 +19,7 @@ describe('SacdIdInput', () => {
 
   it('rejects non-hexadecimal characters', async () => {
     const user = userEvent.setup();
-    render(
-      <SacdIdInput
-        label="Identifiant SACD"
-        name="sacdId"
-        value={null}
-        onChange={jest.fn()}
-        onBlur={jest.fn()}
-        ref={jest.fn()}
-      />
-    );
+    render(<SacdIdInput label="Identifiant SACD" name="sacdId" value={null} onChange={jest.fn()} onBlur={jest.fn()} ref={jest.fn()} />);
 
     const input = screen.getByLabelText('Identifiant SACD') as HTMLInputElement;
     await user.type(input, 'xyz');
@@ -47,16 +30,7 @@ describe('SacdIdInput', () => {
 
   it('limits input to 32 characters', async () => {
     const user = userEvent.setup();
-    render(
-      <SacdIdInput
-        label="Identifiant SACD"
-        name="sacdId"
-        value={null}
-        onChange={jest.fn()}
-        onBlur={jest.fn()}
-        ref={jest.fn()}
-      />
-    );
+    render(<SacdIdInput label="Identifiant SACD" name="sacdId" value={null} onChange={jest.fn()} onBlur={jest.fn()} ref={jest.fn()} />);
 
     const input = screen.getByLabelText('Identifiant SACD') as HTMLInputElement;
     await user.type(input, 'a'.repeat(33));
