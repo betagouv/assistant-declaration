@@ -177,13 +177,20 @@ describe('Script de migration des identifiants SACD', () => {
   });
 });
 
-function runScript(filePath) {
+interface ScriptResult {
+  output: string;
+  exitCode: number;
+}
+
+function runScript(filePath: string): Promise<ScriptResult> {
   return new Promise((resolve) => {
-    const command = `cd ${__dirname} && DATABASE_URL="" npx tsx migrate-sacd-ids.ts ${filePath}`;
+    // Escape the file path to prevent shell injection
+    const escapedPath = filePath.replace(/'/g, "'\\''");
+    const command = `cd ${__dirname} && DATABASE_URL="" npx tsx migrate-sacd-ids.ts '${escapedPath}'`;
     exec(command, (error, stdout, stderr) => {
       resolve({
         output: stdout + stderr,
-        exitCode: error ? error.code : 0,
+        exitCode: error ? (error.code as number) : 0,
       });
     });
   });

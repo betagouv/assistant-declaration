@@ -150,7 +150,7 @@ async function exportCurrentSacdIds(): Promise<void> {
     throw new Error('DATABASE_URL is required to export (set it or provide .env.test)');
   }
 
-  const { prisma } = await import('../prisma/client.ts');
+  const { prisma } = await import('../../prisma/client.ts');
 
   const records = await prisma.organization.findMany({
     where: { sacdId: { not: null } },
@@ -173,7 +173,7 @@ async function exportCurrentSacdIds(): Promise<void> {
 async function fetchSampleRecords(): Promise<SampleRecord[]> {
   if (!hasDatabaseConfigured()) return [];
 
-  const { prisma } = await import('../prisma/client.ts');
+  const { prisma } = await import('../../prisma/client.ts');
 
   const records = await prisma.organization.findMany({
     where: { sacdId: { not: null } },
@@ -211,7 +211,7 @@ async function migrateSacdIds(mappings: Mapping[]): Promise<MigrationResult[]> {
 
   // Live mode: actually update the database
   try {
-    const { prisma } = await import('../prisma/client.ts');
+    const { prisma } = await import('../../prisma/client.ts');
 
     for (const mapping of mappings) {
       if (usedNewIds.has(mapping.newId)) {
@@ -262,7 +262,7 @@ async function migrateSacdIds(mappings: Mapping[]): Promise<MigrationResult[]> {
 async function printSampleDiff(before: SampleRecord[]): Promise<void> {
   if (before.length === 0) return;
 
-  const { prisma } = await import('../prisma/client.ts');
+  const { prisma } = await import('../../prisma/client.ts');
 
   const currentRecords = (await prisma.organization.findMany({
     where: { id: { in: before.map((r) => r.id) } },
