@@ -10,7 +10,7 @@
   "scripts": {
     "setup": "playwright install chromium",
     "postinstall": "patch-package",
-    "dev": "n",
+    "dev": "only-include-used-icons && concurrently --kill-others -c \"auto\" \"npm:dev:app:command\" \"npm:dev:storybook:command\"",
     "dev:app": "only-include-used-icons && npm run dev:app:command",
     "dev:app:command": "dotenv-run-script .env.test -- dev:app:command:unsecure",
     "dev:app:command:unsecure": "next dev --webpack",
@@ -283,7 +283,8 @@
     "tsconfig-paths-webpack-plugin": "^4.2.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "typescript-plugin-css-modules": "^5.3.1"
+    "typescript-plugin-css-modules": "^5.3.1",
+    "ajv": "^8.0.0"
   },
   "overrides": {
     "@tomfreudenberg/next-auth-mock": {
@@ -313,7 +314,8 @@
   },
   "packageManager": "npm@12.2.2",
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=26.13.0 <26.15.0",
+    "npm": "12.2.2"
   },
   "browserslist": {
     "production": [

@@ -22,3 +22,4 @@
 /package-lock.json
 /services_diagram.drawio.svg
 /tsconfig.json
+/next-env.d.ts
