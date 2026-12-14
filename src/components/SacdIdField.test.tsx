@@ -11,13 +11,15 @@ describe('SacdIdInput', () => {
     render(
       <SacdIdInput
         label="Identifiant SACD"
+        name="sacdId"
         value={null}
         onChange={onChange}
         onBlur={jest.fn()}
+        ref={jest.fn()}
       />
     );
 
-    const input = screen.getByLabelText('Identifiant SACD');
+    const input = screen.getByLabelText('Identifiant SACD') as HTMLInputElement;
     await user.type(input, 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4');
 
     expect(input.value).toBe('a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4');
@@ -28,13 +30,15 @@ describe('SacdIdInput', () => {
     render(
       <SacdIdInput
         label="Identifiant SACD"
+        name="sacdId"
         value={null}
         onChange={jest.fn()}
         onBlur={jest.fn()}
+        ref={jest.fn()}
       />
     );
 
-    const input = screen.getByLabelText('Identifiant SACD');
+    const input = screen.getByLabelText('Identifiant SACD') as HTMLInputElement;
     await user.type(input, 'xyz');
 
     expect(input.value).not.toBe('xyz');
@@ -46,13 +50,15 @@ describe('SacdIdInput', () => {
     render(
       <SacdIdInput
         label="Identifiant SACD"
+        name="sacdId"
         value={null}
         onChange={jest.fn()}
         onBlur={jest.fn()}
+        ref={jest.fn()}
       />
     );
 
-    const input = screen.getByLabelText('Identifiant SACD');
+    const input = screen.getByLabelText('Identifiant SACD') as HTMLInputElement;
     await user.type(input, 'a'.repeat(33));
 
     expect(input.value).toBe('a'.repeat(32));
@@ -62,9 +68,11 @@ describe('SacdIdInput', () => {
     render(
       <SacdIdInput
         label="Identifiant SACD"
+        name="sacdId"
         value={null}
         onChange={jest.fn()}
         onBlur={jest.fn()}
+        ref={jest.fn()}
         errorMessage="Format invalide"
       />
     );
