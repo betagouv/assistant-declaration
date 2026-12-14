@@ -4,8 +4,8 @@
  */
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
-import { Pool } from 'pg';
 import fs from 'fs';
+import { Pool } from 'pg';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
@@ -17,10 +17,7 @@ async function main() {
     orderBy: { sacdId: 'asc' },
   });
 
-  const lines = [
-    'oldId,name',
-    ...records.map((r) => `${r.sacdId ?? ''},"${(r.name ?? '').replace(/"/g, '""')}"`),
-  ];
+  const lines = ['oldId,name', ...records.map((r) => `${r.sacdId ?? ''},"${(r.name ?? '').replace(/"/g, '""')}"`)];
 
   const outputPath = '/etc/ajean/workspace/sacd-ids-export.csv';
   fs.writeFileSync(outputPath, lines.join('\n') + '\n', 'utf-8');
