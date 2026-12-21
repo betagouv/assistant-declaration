@@ -12,7 +12,8 @@ process.argv.forEach(function (val, index, array) {
 const config = {
   ...defaultConfig,
   testTimeout: 15 * 1000,
-  setupFilesAfterEnv: [...defaultConfig.setupFilesAfterEnv, '<rootDir>/test-runner-jest-setup.js'],
+  maxWorkers: 1,
+  setupFilesAfterEnv: [...defaultConfig.setupFilesAfterEnv, '<rootDir>/test-runner-jest-setup.cjs'],
   testEnvironmentOptions: {
     'jest-playwright': {
       ...defaultConfig['jest-playwright'],
