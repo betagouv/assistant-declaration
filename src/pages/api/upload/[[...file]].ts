@@ -184,6 +184,31 @@ const tusServer = new Server({
 });
 
 export function handler(req: NextApiRequest, res: NextApiResponse) {
+  // srvx (l'adaptateur de @tus/server) passe un tableau plat ['k1','v1','k2','v2']
+  // au writeHead, mais le middleware compression de Next.js l'interprète comme
+  // un tableau de paires → setHeader('*', undefined) → ERR_HTTP_INVALID_HEADER_VALUE.
+  // On convertit le tableau plat en objet pour compatibilité.
+  const originalWriteHead = res.writeHead.bind(res);
+  res.writeHead = ((status: number, statusTextOrHeaders?: any, maybeHeaders?: any) => {
+    let statusText: string | undefined;
+    let headers: any;
+    if (typeof statusTextOrHeaders === 'string') {
+      statusText = statusTextOrHeaders;
+      headers = maybeHeaders;
+    } else {
+      headers = statusTextOrHeaders;
+    }
+    if (Array.isArray(headers) && typeof headers[0] === 'string') {
+      const obj: Record<string, string> = {};
+      for (let i = 0; i < headers.length; i += 2) {
+        obj[headers[i]] = headers[i + 1];
+      }
+      headers = obj;
+    }
+    if (statusText !== undefined) return originalWriteHead(status, statusText, headers);
+    return originalWriteHead(status, headers);
+  }) as typeof res.writeHead;
+
   return tusServer.handle(req, res);
 }
 

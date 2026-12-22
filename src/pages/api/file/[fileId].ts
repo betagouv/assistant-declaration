@@ -4,6 +4,7 @@ import { minutesToSeconds } from 'date-fns';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { Readable } from 'stream';
 
+import { AttachmentInputSchema } from '@ad/src/models/entities/attachment';
 import {
   fileAccessLinkHasExpiredError,
   fileAccessNotAuthorizedError,
@@ -30,7 +31,7 @@ export async function handler(req: NextApiRequest, res: NextApiResponse) {
   const fileId = req.query.fileId;
   const token = req.query.token;
 
-  if (typeof fileId !== 'string') {
+  if (typeof fileId !== 'string' || !AttachmentInputSchema.safeParse(fileId).success) {
     throw fileIdMalformatedError;
   }
 
