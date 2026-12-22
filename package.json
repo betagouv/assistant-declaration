@@ -312,10 +312,10 @@
     "test-exclude": "^8.0.0",
     "nyc": "^18.0.0"
   },
-  "packageManager": "npm@12.2.2",
+  "packageManager": "npm@12.2.3",
   "engines": {
     "node": ">=26.13.0 <26.15.0",
-    "npm": "12.2.2"
+    "npm": "12.2.3"
   },
   "browserslist": {
     "production": [
