@@ -37,6 +37,25 @@ const filesLocalDirectory = path.resolve(__dirname, './.files/');
 // There is no `tus` datastore directly uploading to Postgres so we use the local filesystem as a buffer.
 // This is totally fine since we don't manage big files (using S3 buckets would imply more cost of complexity and maintenance)
 // Ref: https://github.com/tus/tus-node-server/issues/395
+//
+// We wrap the datastore `remove()` to make the termination (DELETE) idempotent: the DeleteHandler calls `store.remove()`
+// BEFORE emitting POST_TERMINATE and answers 404 if the local file is missing. This happens in legitimate cases: a user
+// cancels an upload while it is in progress, or removes a finished file from the list (the local file has already been
+// deleted by `onUploadFinish` once the content is stored in the database). Without this wrapper the DELETE would answer
+// 404, surfacing as an unhandled rejection on the frontend. With it, the removal never throws and the DELETE answers 204.
+const tusDatastore = new FileStore({ directory: filesLocalDirectory });
+
+const originalRemove = tusDatastore.remove.bind(tusDatastore);
+tusDatastore.remove = async (id: string) => {
+  try {
+    await originalRemove(id);
+  } catch (error) {
+    // Expected when the local file is already gone (upload finished, deployment restart, concurrent DELETE...). Keep going
+    // so the client always gets a 204.
+    console.debug(`tus: local file for terminated upload ${id} already removed (${(error as Error).message})`);
+  }
+};
+
 const tusServer = new Server({
   // relativeLocation?: boolean;
   // -
@@ -45,7 +64,7 @@ const tusServer = new Server({
   // Ref: https://github.com/transloadit/uppy/issues/2304#issuecomment-638156373
   respectForwardedHeaders: true,
   path: '/api/upload',
-  datastore: new FileStore({ directory: filesLocalDirectory }),
+  datastore: tusDatastore,
   namingFunction(req) {
     // We use an UUID instead of the default crypto hex string to be compatible with our database directly
     // (it's easier for the frontend to manipulate the URL directly while keeping the same UUID before/during/after the upload)
@@ -173,10 +192,14 @@ const tusServer = new Server({
     // res.setHeader(uploadSuccessHeaders.internalMetaId, attachment.id);
     // res.setHeader(uploadSuccessHeaders.internalMetaUrl, `https://TODO.com/${attachment.id}?mysecret=1111`);
 
-    // If uploaded to the database we remove the file locally for security purpose
+    // If uploaded to the database we remove the file locally for security purpose (the upload is complete, the file
+    // content now lives in the database and will be served from there).
     // Notes:
     // - files not finished will be erased/lost at the next deployment (the risk is mitigated to be read on disk since incomplete files)
     // - files in the database not submitted through a business form will be removed thanks to a cron job
+    // - if the frontend later removes this file from the list, the DELETE (termination) will hit a missing local file:
+    //   the datastore wrapper below makes this deletion idempotent so the server answers 204 instead of 404, and the
+    //   frontend never sees "tus: unexpected response while terminating upload"
     fs.unlink(attachmentPath, () => {});
 
     return {};
