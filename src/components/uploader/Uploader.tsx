@@ -394,7 +394,13 @@ async function reusableUploadSuccessCallback(
   onStateChanged && onStateChanged(uppy.getState());
 
   // If a success, we can safely remove the file since the parent is supposed to manage the UI to list uploaded files
-  // Note: it will throw a network error because also trying to remove the file from the server, but when fully uploaded
-  // the backend Tus server is already handling the clean up for privacy purpose. It cannot be caught from here, just leaving this liek that
-  uppy.removeFile(file.id);
+  // Note: we must NOT remove it synchronously. We are currently inside the `upload-success` event emitted by the tus
+  // plugin, which still holds an active uploader reference for this file until it finishes its own cleanup right after
+  // the emit. Calling `uppy.removeFile()` here would therefore trigger a DELETE (termination) request to the tus server
+  // — useless since the file is already fully uploaded and stored in the database (the server even answers 404 because
+  // the local file has already been cleaned up, surfacing as an unhandled error). Deferring the removal lets the plugin
+  // reset its references first; afterwards `removeFile()` no longer sends any request to the server.
+  setTimeout(() => {
+    uppy.removeFile(file.id);
+  }, 0);
 }
