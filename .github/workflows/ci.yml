@@ -40,8 +40,8 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
-      - name: Install npm 12.2.2 (aligned with engines.npm)
-        run: npm install -g npm@12.2.2
+      - name: Install npm 12.2.3 (aligned with engines.npm)
+        run: npm install -g npm@12.2.3
 
       - name: Export npm store directory as an environment variable
         shell: bash
