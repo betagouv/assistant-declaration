@@ -3,6 +3,7 @@
 import { fr } from '@codegouvfr/react-dsfr';
 import { Input, InputProps } from '@codegouvfr/react-dsfr/Input';
 import Autocomplete from '@mui/material/Autocomplete';
+import * as Sentry from '@sentry/nextjs';
 import debounce from 'lodash.debounce';
 import { FocusEventHandler, PropsWithChildren, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -10,6 +11,8 @@ import { CompanySuggestion } from '@ad/src/client/api-gouv-fr';
 import { officialHeadquartersIdMask } from '@ad/src/components/OfficialHeadquartersIdField';
 import { searchCompanySuggestions } from '@ad/src/proxies/api-gouv-fr';
 import { formatMaskedValue } from '@ad/src/utils/imask';
+
+const SEARCH_COMPANY_ERROR_MESSAGE = 'La recherche d’entreprise est momentanément indisponible, veuillez réessayer plus tard.';
 
 export interface CompanyHeadquarters {
   officialHeadquartersId: string;
@@ -34,6 +37,7 @@ export function CompanyHeadquartersField(props: PropsWithChildren<CompanyHeadqua
   );
   const [searchCompanyHeadquartersQuerySuggestions, setSearchCompanyHeadquartersQuerySuggestions] = useState<CompanySuggestion[]>(defaultSuggestions);
   const [suggestionsLoading, setSuggestionsLoading] = useState<boolean>(false);
+  const [searchSuggestionsError, setSearchSuggestionsError] = useState<string | null>(null);
 
   const adjustedValue = useMemo(
     () => (props.value ? { ...props.value, officialId: '', name: '', inlineHeadquartersAddress: '' } : null),
@@ -44,12 +48,25 @@ export function CompanyHeadquartersField(props: PropsWithChildren<CompanyHeadqua
   const handleSearchCompanyHeadquartersQueryChange = useCallback(
     async (query: string) => {
       if (query !== '') {
+        // Reset the error message so that the user knows a new search is being done
+        setSearchSuggestionsError(null);
+
         try {
           setSuggestionsLoading(true);
 
           const suggestions = await searchCompanySuggestions(query);
 
           setSearchCompanyHeadquartersQuerySuggestions(suggestions);
+        } catch (error) {
+          setSearchSuggestionsError(SEARCH_COMPANY_ERROR_MESSAGE);
+
+          // The error is transient (network outage, API unavailable...) so we want to keep track of it
+          // without polluting the default error grouping
+          Sentry.withScope((scope) => {
+            scope.setTag('source', 'search-company-suggestions');
+            scope.setLevel('warning');
+            Sentry.captureException(error);
+          });
         } finally {
           setSuggestionsLoading(false);
         }
@@ -78,14 +95,16 @@ export function CompanyHeadquartersField(props: PropsWithChildren<CompanyHeadqua
       options={searchCompanyHeadquartersQuerySuggestions}
       filterOptions={(options, state) => options} // We want to show results from the API without any additional filtering from MUI
       renderInput={({ slotProps, disabled, id }) => {
+        const errorMessage = searchSuggestionsError ?? props.errorMessage;
+
         return (
           <Input
             {...props.inputProps}
             ref={slotProps.input.ref}
             id={id}
             disabled={disabled}
-            state={!!props.errorMessage ? 'error' : undefined}
-            stateRelatedMessage={props.errorMessage}
+            state={!!errorMessage ? 'error' : undefined}
+            stateRelatedMessage={errorMessage}
             nativeInputProps={{
               ...props.inputProps.nativeInputProps,
               ...slotProps.htmlInput,
