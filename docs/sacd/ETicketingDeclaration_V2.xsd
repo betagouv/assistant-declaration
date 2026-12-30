@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+	Révisions :
+	===========
+	1.0 : 28/06/2018
+		- Première version
+	2.0 : 28/07/2022
+		- Les champs diff_ville et diff_pays deviennent obligatoires
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" version="2.0">
+<!-- *********************************************************  Types personnalisés  ********************************************************** -->
+<xs:simpleType name="dateFRInverseType">
+<xs:annotation>
+<xs:documentation>Date au format AAAA/MM/JJ</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:pattern value="[0-9]{4}/(((01|0[3-9]|1[0-2])/(0[1-9]|[1-2][0-9]|3[0-1]))|(02/(0[1-9]|[1-2][0-9])))"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="heureMinute24Type">
+<xs:annotation>
+<xs:documentation>Heure au format HH:MM sur 24h</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:pattern value="([0-1][0-9]|2[0-3]):[0-5][0-9]"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="referenceCodeType">
+<xs:annotation>
+<xs:documentation>Type de référence</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:enumeration value=""/>
+<xs:enumeration value="INTERNE"/>
+<xs:enumeration value="LICENCE"/>
+<xs:enumeration value="SACD"/>
+<xs:enumeration value="SIREN"/>
+<xs:enumeration value="SIRET"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="countryISOType">
+<xs:annotation>
+<xs:documentation>Référence pays ISO 3166 (alpha-2)</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:pattern value="[a-zA-Z]{2}"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="currencyISOType">
+<xs:annotation>
+<xs:documentation>Référence devise ISO 4217 (alpha)</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:pattern value="[a-zA-Z]{3}"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="stringNonVideType">
+<xs:annotation>
+<xs:documentation>Chaine non vide</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:minLength value="1"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="entierNonNegatifType">
+<xs:annotation>
+<xs:documentation>Entier positif ou nul</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:int">
+<xs:minInclusive value="0"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="entierPositifType">
+<xs:annotation>
+<xs:documentation>Entier strictement positif</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:int">
+<xs:minExclusive value="0"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="moneyType">
+<xs:annotation>
+<xs:documentation>Monétaire</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:decimal">
+<xs:fractionDigits value="2"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="portionType">
+<xs:annotation>
+<xs:documentation>Pourcentage</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:decimal">
+<xs:minInclusive value="0"/>
+<xs:maxInclusive value="100"/>
+<xs:fractionDigits value="3"/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="empty">
+<xs:annotation>
+<xs:documentation>Chaine vide</xs:documentation>
+</xs:annotation>
+<xs:restriction base="xs:string">
+<xs:enumeration value=""/>
+</xs:restriction>
+</xs:simpleType>
+<xs:simpleType name="empty_or_moneyType">
+<xs:union memberTypes="empty moneyType"/>
+</xs:simpleType>
+<xs:simpleType name="empty_or_portionType">
+<xs:union memberTypes="empty portionType"/>
+</xs:simpleType>
+<xs:simpleType name="empty_or_entierNonNegatifType">
+<xs:union memberTypes="empty entierNonNegatifType"/>
+</xs:simpleType>
+<xs:simpleType name="empty_or_countryISOType">
+<xs:union memberTypes="empty countryISOType"/>
+</xs:simpleType>
+<!-- **************************************************************  Declaration ************************************************************** -->
+<xs:element name="Declaration" nillable="false">
+<xs:annotation>
+<xs:documentation>Grappe XML contenant les données à intégrer. C’est une liste de groupes de représentations accompagnés ou non de leurs éléments de recette.</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:sequence>
+<xs:element name="Header">
+<xs:annotation>
+<xs:documentation>Description de la déclaration</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="dec_ref" type="stringNonVideType">
+<xs:annotation>
+<xs:documentation>Référence affectée par la SACD au déclarant (attribuée lors de l’adhésion à la télédéclaration).</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="dec_systeme" type="stringNonVideType">
+<xs:annotation>
+<xs:documentation>Nom donné au système qui est à l’origine de la télédéclaration.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="dec_version" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Version du système à l’origine de la télédéclaration.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="dec_date" type="dateFRInverseType">
+<xs:annotation>
+<xs:documentation>Date de déclaration.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="dec_nb" type="entierPositifType">
+<xs:annotation>
+<xs:documentation>Nombre de groupes de représentations déclarés dans le fichier. C’est le nombre de blocs "Representation".</xs:documentation>
+</xs:annotation>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+<xs:element name="Representations">
+<xs:annotation>
+<xs:documentation>Liste des groupes de représentations déclarés</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:sequence>
+<xs:element name="Representation" maxOccurs="unbounded">
+<xs:annotation>
+<xs:documentation>Groupe de représentations déclaré</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="rep_ref_dec" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Référence du groupe de représentations dans le système du déclarant.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_devise" type="currencyISOType">
+<xs:annotation>
+<xs:documentation>Code ISO 4217 de la devise dans laquelle les valeurs monétaires sont exprimées pour le groupe de représentations.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_statut">
+<xs:annotation>
+<xs:documentation>Statut de la recette déclarée (Programmation, Provisoire, Définitive).</xs:documentation>
+</xs:annotation>
+<xs:simpleType>
+<xs:restriction base="xs:string">
+<xs:enumeration value="DEF"/>
+<xs:enumeration value="PRG"/>
+<xs:enumeration value="PRO"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:element>
+<xs:element name="rep_version" type="entierPositifType">
+<xs:annotation>
+<xs:documentation>Numéro de version de la recette déclarée pour un statut déclaré (de 1 à n).</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_titre" type="stringNonVideType">
+<xs:annotation>
+<xs:documentation>Titre du spectacle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_date_debut" type="dateFRInverseType">
+<xs:annotation>
+<xs:documentation>Date de la première représentation du groupe.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_date_fin" type="dateFRInverseType">
+<xs:annotation>
+<xs:documentation>Date de la dernière représentation du groupe.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_nb" type="entierPositifType">
+<xs:annotation>
+<xs:documentation>Nombre de représentations du groupe.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_horaire" type="heureMinute24Type">
+<xs:annotation>
+<xs:documentation>Heure des représentations.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="Billetterie" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Données de recettes du groupe de représentations</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="rep_mt_billets" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant de la recette billetterie HT.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_tx_tva_billets" type="empty_or_portionType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Taux de TVA appliqué sur la recette billetterie.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_tva_billets" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant de la TVA sur la recette billetterie.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_nb_billets_pay" type="empty_or_entierNonNegatifType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Nombre de billets payants.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_nb_billets_exo" type="empty_or_entierNonNegatifType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Nombre de billets exonérés.</xs:documentation>
+</xs:annotation>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+<xs:element name="Exploitation">
+<xs:annotation>
+<xs:documentation>Données descriptives de l’exploitation</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="rep_mt_cession" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Prix de cession HT du spectacle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_tx_tva_cession" type="empty_or_portionType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Taux de TVA appliqué sur le prix de cession.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_tva_cession" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant de la TVA sur le prix de cession.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_frais" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant des frais d’approche.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_apports_coprod" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant des apports en coproduction.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_garantie_rec" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant de la garantie de recette.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_depenses" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Montant du budget des dépenses.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_mt_autres" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Cumul des autres montants constituant le prix de cession.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="expl_nat" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Nature de l’exploitation (Amateur, Professionnel).</xs:documentation>
+</xs:annotation>
+<xs:simpleType>
+<xs:restriction base="xs:string">
+<xs:enumeration value=""/>
+<xs:enumeration value="AMA"/>
+<xs:enumeration value="PRO"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:element>
+<xs:element name="expl_type_ref" type="referenceCodeType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de référence du spectacle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="expl_ref" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Référence du spectacle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_public" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de public, cible du spectacle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="rep_type_diff" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de diffusion, genre du spectacle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+<xs:element name="Salle">
+<xs:annotation>
+<xs:documentation>Données descriptives de la salle</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="salle_nom" type="stringNonVideType">
+<xs:annotation>
+<xs:documentation>Nom de la salle (ou du lieu) où ont été données les représentations.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="salle_type_ref" type="referenceCodeType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de référence de la salle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="salle_ref" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Référence de la salle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="salle_type_lieu" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de lieu.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="salle_jauge" type="empty_or_entierNonNegatifType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Jauge de la salle.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="salle_prix_moyen" type="empty_or_moneyType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Prix moyen du billet.</xs:documentation>
+</xs:annotation>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+<xs:element name="Diffuseur">
+<xs:annotation>
+<xs:documentation>Données descriptives du diffuseur</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="diff_nom" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Nom du diffuseur / de la structure.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_type_ref" type="referenceCodeType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de référence du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_ref" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Référence du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_adresse_1" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Adresse du diffuseur 1.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_adresse_2" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Adresse du diffuseur 2.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_code_postal" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Code postal du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_ville" type="stringNonVideType">
+<xs:annotation>
+<xs:documentation>Ville du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_pays" type="countryISOType">
+<xs:annotation>
+<xs:documentation>Code ISO 3166-1 du pays du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_tel" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Numéro de téléphone du diffuseur</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_mel" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Adresse email du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="diff_tva" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Numéro de TVA intracommmunautaire du diffuseur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+<xs:element name="Producteur">
+<xs:annotation>
+<xs:documentation>Données descriptives du producteur</xs:documentation>
+</xs:annotation>
+<xs:complexType>
+<xs:all>
+<xs:element name="prod_nom" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Nom du producteur / de la structure.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_type_ref" type="referenceCodeType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Type de référence du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_ref" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Référence du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_adresse_1" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Adresse du producteur 1.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_adresse_2" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Adresse du producteur 2.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_code_postal" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Code postal du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_ville" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Ville du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_pays" type="empty_or_countryISOType" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Code ISO 3166-1 du pays du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_tel" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Numéro de téléphone du producteur</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_mel" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Adresse email du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+<xs:element name="prod_tva" type="xs:string" minOccurs="0">
+<xs:annotation>
+<xs:documentation>Numéro de TVA intracommmunautaire du producteur.</xs:documentation>
+</xs:annotation>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+</xs:all>
+</xs:complexType>
+</xs:element>
+</xs:sequence>
+</xs:complexType>
+</xs:element>
+</xs:sequence>
+</xs:complexType>
+</xs:element>
+</xs:schema>

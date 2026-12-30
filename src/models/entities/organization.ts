@@ -14,7 +14,7 @@ export type SacemIdSchemaType = z.infer<typeof SacemIdSchema>;
 export const SacdIdSchema = z
   .string()
   .min(1)
-  .regex(/^[0-9a-fA-F]{1,32}$/, customErrorToZodIssue(officialIdMustBe9DigitsError));
+  .regex(/^(?:[0-9a-fA-F]{1,32}|[0-9a-fA-F]{1,4}(?:-[0-9a-fA-F]{1,4})*)$/, customErrorToZodIssue(officialIdMustBe9DigitsError));
 export type SacdIdSchemaType = z.infer<typeof SacdIdSchema>;
 
 export const StricterOrganizationSchema = z.object({

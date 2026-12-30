@@ -6,8 +6,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SCRIPT_PATH = path.join(__dirname, 'migrate-sacd-ids.ts');
+const specDir = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPT_PATH = path.join(specDir, '../../../scripts/migrate-sacd-ids.cjs');
 
 describe('Script de migration des identifiants SACD', () => {
   describe('Validation des anciens IDs', () => {
@@ -75,6 +75,28 @@ describe('Script de migration des identifiants SACD', () => {
 
       const result = await runScript(filePath);
       expect(result.exitCode).toBe(0);
+
+      fs.unlinkSync(filePath);
+    });
+
+    it('accepte un nouveau ID hexadécimal avec tirets (format SACD)', async () => {
+      const filePath = '/tmp/test-migration-hyphenated.csv';
+      const content = 'oldId,newId\n123456,a1b2-c3d4-e5f6-a1b2-c3d4-e5f6-a1b2-c3d4';
+      fs.writeFileSync(filePath, content);
+
+      const result = await runScript(filePath);
+      expect(result.exitCode).toBe(0);
+
+      fs.unlinkSync(filePath);
+    });
+
+    it('rejette un nouveau ID avec tirets mal positionnés', async () => {
+      const filePath = '/tmp/test-migration-hyphenated-invalid.csv';
+      const content = 'oldId,newId\n123456,a1b2c3d4-e5f6-a1b2-c3d4-e5f6-a1b2-c3d4';
+      fs.writeFileSync(filePath, content);
+
+      const result = await runScript(filePath);
+      expect(result.output).toContain('Invalid new ID');
 
       fs.unlinkSync(filePath);
     });
@@ -186,7 +208,7 @@ function runScript(filePath: string): Promise<ScriptResult> {
   return new Promise((resolve) => {
     // Escape the file path to prevent shell injection
     const escapedPath = filePath.replace(/'/g, "'\\''");
-    const command = `cd ${__dirname} && DATABASE_URL="" npx tsx migrate-sacd-ids.ts '${escapedPath}'`;
+    const command = `DATABASE_URL="" node '${SCRIPT_PATH}' '${escapedPath}'`;
     exec(command, (error, stdout, stderr) => {
       resolve({
         output: stdout + stderr,

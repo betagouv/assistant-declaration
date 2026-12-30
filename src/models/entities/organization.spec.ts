@@ -11,6 +11,17 @@ describe('SacdIdSchema', () => {
     expect(() => SacdIdSchema.parse('a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4')).not.toThrow();
   });
 
+  it('should accept hyphenated hexadecimal IDs (SACD format)', () => {
+    expect(() => SacdIdSchema.parse('a1b2-c3d4-e5f6-a1b2-c3d4-e5f6-a1b2-c3d4')).not.toThrow();
+    expect(() => SacdIdSchema.parse('AFE2-6F18-F6E3-92FF-9200-7B31-9985-9011')).not.toThrow();
+  });
+
+  it('should reject malformed hyphenated IDs', () => {
+    expect(() => SacdIdSchema.parse('a1b2--c3d4')).toThrow();
+    expect(() => SacdIdSchema.parse('-a1b2c3d4')).toThrow();
+    expect(() => SacdIdSchema.parse('a1b2c3d4-')).toThrow();
+  });
+
   it('should accept uppercase hexadecimal IDs', () => {
     expect(() => SacdIdSchema.parse('A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4')).not.toThrow();
   });

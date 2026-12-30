@@ -36,7 +36,7 @@ ValidHexStory.play = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const input = (await canvas.findByLabelText('Identifiant SACD')) as HTMLInputElement;
   await userEvent.type(input, 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4');
-  expect(input.value).toBe('a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4');
+  expect(input.value).toBe('a1b2-c3d4-e5f6-a1b2-c3d4-e5f6-a1b2-c3d4');
 };
 
 export const ValidHex = prepareStory(ValidHexStory);
@@ -73,7 +73,7 @@ MaxLengthStory.play = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const input = (await canvas.findByLabelText('Identifiant SACD')) as HTMLInputElement;
   await userEvent.type(input, 'a'.repeat(33));
-  expect(input.value).toBe('a'.repeat(32));
+  expect(input.value).toBe('aaaa-aaaa-aaaa-aaaa-aaaa-aaaa-aaaa-aaaa');
 };
 
 export const MaxLength = prepareStory(MaxLengthStory);

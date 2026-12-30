@@ -6,7 +6,7 @@ import { useIMask } from 'react-imask';
 
 // Can be used directly with `xxx.format(value)`
 export const sacdIdMask: FactoryOpts = {
-  mask: '00000000000000000000000000000000',
+  mask: '0000-0000-0000-0000-0000-0000-0000-0000',
   definitions: {
     '0': /[0-9a-fA-F]/,
   },
@@ -25,14 +25,15 @@ interface UseSacdIdInputProps extends Pick<SubformType, 'onChange'> {
 export function useSacdIdInput({ defaultValue, onChange }: UseSacdIdInputProps) {
   const { ref: inputRef, setUnmaskedValue } = useIMask(sacdIdMask, {
     onAccept: (maskedValue, mask, event) => {
-      onChange(mask.unmaskedValue);
+      // Keep the hyphens: SACD identifiers are delivered in hyphenated groups of 4
+      onChange(maskedValue);
     },
   });
 
   // The following is needed to synchronize "form state" into the masked input in case a `reset()` is used
   useEffect(() => {
     // Passing an empty string as mask when null does not trigger the onChange from `null` to empty string, which is good
-    setUnmaskedValue(defaultValue ?? '');
+    setUnmaskedValue((defaultValue ?? '').replaceAll('-', ''));
   }, [defaultValue, setUnmaskedValue]);
 
   return { inputRef: inputRef };
