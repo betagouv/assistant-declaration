@@ -23,11 +23,11 @@ const customJestConfig: Parameters<typeof createJestConfig>[0] = {
   setupFilesAfterEnv: [],
   moduleDirectories: ['node_modules', '<rootDir>/'],
   moduleNameMapper: {
-    'pretty-bytes': '<rootDir>/src/fixtures/pretty-bytes-mock.js',
-    '@octokit/rest': '<rootDir>/src/fixtures/octokit-mock.js',
-    '@sindresorhus/slugify': '<rootDir>/src/fixtures/slugify-mock.js',
-    '\\.email\\.scss\\?raw$': '<rootDir>/src/fixtures/rawImportMock.js',
-    '\\.storybook\\.scss\\?raw$': '<rootDir>/src/fixtures/rawImportMock.js',
+    'pretty-bytes': '<rootDir>/src/fixtures/pretty-bytes-mock.cjs',
+    '@octokit/rest': '<rootDir>/src/fixtures/octokit-mock.cjs',
+    '@sindresorhus/slugify': '<rootDir>/src/fixtures/slugify-mock.cjs',
+    '\\.email\\.scss\\?raw$': '<rootDir>/src/fixtures/rawImportMock.cjs',
+    '\\.storybook\\.scss\\?raw$': '<rootDir>/src/fixtures/rawImportMock.cjs',
     ...(fullTsconfig.config.compilerOptions && fullTsconfig.config.compilerOptions.paths
       ? pathsToModuleNameMapper(fullTsconfig.config.compilerOptions.paths, { prefix: '<rootDir>/' })
       : {}),

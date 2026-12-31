@@ -1,4 +1,5 @@
 import { Input } from '@codegouvfr/react-dsfr/Input';
+import { useMediaQuery } from '@mui/material';
 import { FactoryOpts } from 'imask';
 import { Ref, useEffect } from 'react';
 import { ControllerRenderProps } from 'react-hook-form';
@@ -6,9 +7,9 @@ import { useIMask } from 'react-imask';
 
 // Can be used directly with `xxx.format(value)`
 export const sacdIdMask: FactoryOpts = {
-  mask: '0000000000',
+  mask: '0000-0000-0000-0000-0000-0000-0000-0000',
   definitions: {
-    '0': /[0-9]/,
+    '0': /[0-9a-fA-F]/,
   },
   overwrite: 'shift',
 };
@@ -25,14 +26,15 @@ interface UseSacdIdInputProps extends Pick<SubformType, 'onChange'> {
 export function useSacdIdInput({ defaultValue, onChange }: UseSacdIdInputProps) {
   const { ref: inputRef, setUnmaskedValue } = useIMask(sacdIdMask, {
     onAccept: (maskedValue, mask, event) => {
-      onChange(mask.unmaskedValue);
+      // Keep the hyphens: SACD identifiers are delivered in hyphenated groups of 4
+      onChange(maskedValue);
     },
   });
 
   // The following is needed to synchronize "form state" into the masked input in case a `reset()` is used
   useEffect(() => {
     // Passing an empty string as mask when null does not trigger the onChange from `null` to empty string, which is good
-    setUnmaskedValue(defaultValue ?? '');
+    setUnmaskedValue((defaultValue ?? '').replaceAll('-', ''));
   }, [defaultValue, setUnmaskedValue]);
 
   return { inputRef: inputRef };
@@ -49,6 +51,10 @@ export function SacdIdInput(props: SacdIdInputProps) {
     onChange: props.onChange,
   });
 
+  // Aligned with the DSFR `md` breakpoint (768px): below it, the field sits in a 6/12 column,
+  // above it in a 3/12 column, hence the different relative widths.
+  const isMobile = useMediaQuery('(max-width: 767px)');
+
   return (
     <Input
       label={props.label}
@@ -57,10 +63,11 @@ export function SacdIdInput(props: SacdIdInputProps) {
       stateRelatedMessage={props.errorMessage}
       nativeInputProps={{
         ref: maskInputRef as Ref<HTMLInputElement> | undefined,
-        placeholder: '000000',
+        placeholder: 'AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH',
         onChange: props.onChange,
         onBlur: props.onBlur,
       }}
+      style={{ width: isMobile ? '210%' : '170%' }}
     />
   );
 }
