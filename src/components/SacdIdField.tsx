@@ -1,4 +1,5 @@
 import { Input } from '@codegouvfr/react-dsfr/Input';
+import { useMediaQuery } from '@mui/material';
 import { FactoryOpts } from 'imask';
 import { Ref, useEffect } from 'react';
 import { ControllerRenderProps } from 'react-hook-form';
@@ -50,6 +51,10 @@ export function SacdIdInput(props: SacdIdInputProps) {
     onChange: props.onChange,
   });
 
+  // Aligned with the DSFR `md` breakpoint (768px): below it, the field sits in a 6/12 column,
+  // above it in a 3/12 column, hence the different relative widths.
+  const isMobile = useMediaQuery('(max-width: 767px)');
+
   return (
     <Input
       label={props.label}
@@ -58,10 +63,11 @@ export function SacdIdInput(props: SacdIdInputProps) {
       stateRelatedMessage={props.errorMessage}
       nativeInputProps={{
         ref: maskInputRef as Ref<HTMLInputElement> | undefined,
-        placeholder: '00000000000000000000000000000000',
+        placeholder: 'AAAA-BBBB-CCCC-DDDD-EEEE-FFFF-GGGG-HHHH',
         onChange: props.onChange,
         onBlur: props.onBlur,
       }}
+      style={{ width: isMobile ? '210%' : '170%' }}
     />
   );
 }
