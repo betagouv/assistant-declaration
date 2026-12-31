@@ -74,7 +74,18 @@ function applyRawQueryParserOnStorybookCssModule(moduleRules: any[]) {
 }
 
 const config: StorybookConfig = {
-  stories: [path.resolve(__dirname, '../src/**/*.@(mdx|stories.@(js|ts|jsx|tsx))')],
+  // Use object entries with a literal `directory` and stories-only `files` patterns.
+  // Do not include `mdx` here: with `storybook build --test`, Storybook's
+  // `common-override-preset` then expands each entry into one specifier per file
+  // (`files: '**/<path>'`), and `findMatchingFiles` re-globs those paths, so the
+  // route-group folders `(private)` and dynamic segments `[organizationId]`
+  // (glob metacharacters) matched nothing, dropping every `src/app/**` story
+  // from the generated index.json and failing all their E2E tests with
+  // "The story was missing when trying to access it".
+  stories: [
+    { directory: path.resolve(__dirname, '../src/components'), files: '**/*.stories.@(js|ts|jsx|tsx)' },
+    { directory: path.resolve(__dirname, '../src/app'), files: '**/*.stories.@(js|ts|jsx|tsx)' },
+  ],
   staticDirs: ['../public'],
   addons: [
     '@storybook/addon-a11y',
@@ -176,6 +187,21 @@ const config: StorybookConfig = {
     config.module!.rules!.push({
       test: /\.(txt|html)$/i,
       use: 'raw-loader',
+    });
+
+    // Handle `.mdx` files imported by stories (e.g. the docs pages' content).
+    // With `storybook build --test`, `@storybook/addon-docs` is disabled
+    // (`disabledAddons`), so its webpack rule adding `@mdx-js/loader` is never
+    // applied; without this rule webpack parses the raw Markdown as JS.
+    config.module!.rules!.push({
+      test: /\.mdx$/,
+      exclude: /(stories|story)\.mdx$/,
+      use: [
+        {
+          loader: require.resolve('@mdx-js/loader'),
+          options: mdxLoaderOptions,
+        },
+      ],
     });
 
     if (!config.resolve) {

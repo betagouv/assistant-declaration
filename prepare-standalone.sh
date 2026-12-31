@@ -8,6 +8,8 @@ cp -R ./public ./dist/
 mkdir -p ./dist/scripts
 cp ./scripts/migrate-deploy.cjs ./dist/scripts/
 cp ./scripts/check-pgboss-schema.cjs ./dist/scripts/
+cp ./scripts/migrate-sacd-ids.cjs ./dist/scripts/
+cp ./scripts/sacd-key-mapping.csv ./dist/scripts/
 
 # Boot script: copy the current one explicitly (the standalone copy may be stale
 # if it was built before the migration steps were added)

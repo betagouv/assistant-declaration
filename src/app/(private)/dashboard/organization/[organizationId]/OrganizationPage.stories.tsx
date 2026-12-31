@@ -206,7 +206,7 @@ NoTicketingSystemStory.parameters = {
 };
 NoTicketingSystemStory.decorators = [mockDateDecorator];
 NoTicketingSystemStory.play = async ({ canvasElement }) => {
-  await playFindLink(canvasElement, /connecter/i);
+  await playFindLink(canvasElement, /branchez/i);
 };
 
 export const NoTicketingSystem = prepareStory(NoTicketingSystemStory, {
